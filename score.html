@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת הרגש — פרטיטורה של שלושה ימים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#1b1916;--cream:#e6ebe8;--mut:#8f8a80}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--cream);font-family:Heebo,Arial,sans-serif}
+  .wrap{max-width:1680px;margin:0 auto;padding:22px 28px 40px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:1px solid #4a463f;padding-bottom:12px}
+  h1{margin:0;font-weight:900;font-size:38px;letter-spacing:-.01em;line-height:1}
+  .sub{color:var(--mut);font-size:15px;margin-top:6px}
+  header a{color:var(--cream);font-size:13px;text-decoration:none;border:1px solid var(--cream);padding:5px 10px}
+  header a:hover{background:var(--cream);color:var(--bg)}
+  .seg{display:flex;border:1px solid var(--cream)}
+  .seg button{font:inherit;font-size:13px;background:transparent;border:0;padding:5px 11px;cursor:pointer;color:var(--cream)}
+  .seg button+button{border-inline-start:1px solid var(--cream)}
+  .seg button.on{background:var(--cream);color:var(--bg)}
+  svg#score{display:block;width:100%;height:auto;direction:ltr;margin-top:10px}
+  .b,.dm{transform-box:fill-box;transform-origin:center;transform:scale(1,0);
+         transition:transform 1s cubic-bezier(.2,.9,.25,1.12),opacity .18s}
+  .dm{transform:scale(0)}
+  .b.on,.dm.on{transform:none}
+  .cx{transition:opacity .18s}
+  .cx path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease .4s}
+  .cx.on path{stroke-dashoffset:0}
+  .cx circle{opacity:0;transition:opacity .3s 1.1s}
+  .cx.on circle{opacity:1}
+  #now{transition:opacity .3s}
+  body.hovering .b:not(.hl),body.hovering .cx:not(.hl),body.hovering .dm:not(.hl){opacity:.14}
+  .col{cursor:pointer}
+  .col:hover rect{fill:rgba(230,235,232,.05)}
+  .legend{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;border-top:1px solid #4a463f;padding-top:14px;margin-top:6px}
+  .legend div{font-size:12.5px;color:#c9cdca;line-height:1.45}
+  .legend b{display:block;color:var(--cream);font-size:13.5px;margin-bottom:4px}
+  .legend svg{display:block;margin-bottom:6px;direction:ltr}
+  .caption{margin-top:18px;font-size:13px;color:var(--mut);line-height:1.6;max-width:1100px}
+  .caption b{color:var(--cream);font-weight:500}
+  #tip{position:fixed;z-index:3000;background:#fffdf9;color:#1f1d1a;border:1px solid #1f1d1a;padding:12px 14px;width:280px;pointer-events:none;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px}
+  #tip .t-head{display:flex;gap:8px;align-items:baseline;color:#7a756c;font-size:12px}
+  #tip .t-id{font-weight:700;color:#1f1d1a;font-size:15px}
+  #tip .t-title{font-weight:500;font-size:15px;margin:2px 0 8px}
+  #tip table{width:100%;border-collapse:collapse}
+  #tip th{text-align:right;font-weight:400;color:#7a756c;padding:2px 0;width:92px;font-size:12px}
+  #tip td{padding:2px 0}
+  #tip .t-note{font-size:10.5px;color:#7a756c;margin-top:6px}
+  @media (max-width:1100px){.legend{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>מפת הרגש · פרטיטורה</h1>
+      <div class="sub">שלושה ימים בין בית, משפחה וזיכרון — 12 אירועים, 24 רגשות, 5 תחנות</div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="seg" id="playSeg"><button id="btnPlay">❚❚ השהה</button><button id="btnReplay">↺ מההתחלה</button></div>
+      <div class="seg" id="colorSeg"><button data-c="1" class="on">צבע</button><button data-c="0">מונוכרום</button></div>
+      <a href="flow.html">לזרם עם צליל ←</a>
+    </div>
+  </header>
+
+  <svg id="score" viewBox="0 0 1600 1080"></svg>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="caption">
+    <b>איך לקרוא:</b> כל שורה היא רגש, וכל עמודה היא אירוע, מימין לשמאל לפי סדר התרחשותו. הזמן אינו בשעות: המרווחים בין העמודות שווים, כי לא תועדו שעות מדויקות.
+    כשרגש מופיע באירוע, השורה שלו מתנפחת. החוט הדק שבין ההתנפחויות אינו מדידה: הוא רק מסמן שהרגש לא דווח באותו רגע.
+    החלק המקווקו בין 10 ל־11 הוא יום העבודה בחולון, שבו לא נמדדו רגשות.
+    המרקם מסמן את המקום. הקו האנכי שמחבר את הרגש המרכזי למשני מסמן את הניגודיות ביניהם. זהו סיווג פרשני של ההדמיה, ולא שאלה שנשאלה בשאלון.
+    הצורות מתארות את המדגם האישי בלבד, ואין בהן טענה סיבתית על מקום או מרחק.
+  </div>
+</div>
+<div id="tip"></div>
+
+<script>
+/* ============ DATA (source of truth — identical to the map) ============ */
+const DAYS=['שישי','שבת','ראשון'];
+const DUR=['פחות מ־5 דקות','5–15 דקות','15–30 דקות','30–60 דקות','מעל שעה'];
+const POSLBL={3:'מעורבת',4:'חיובית בעיקר',5:'חיובית מאוד'};
+const PLACE={ta:'תל אביב',brosh:'ברוש',sderot:'שדרות',ym:'יד מרדכי',holon:'חולון'};
+const DATA=[
+  {id:1, day:0,place:'ta',    title:'משחק עם יותם בבוקר',              p:'סיפוק',s:'אהבה', int:8, pos:5,dur:1},
+  {id:2, day:0,place:'sderot',title:'ביקור בבית סבתא שנפטרה, עם אמא',  p:'עצב',  s:'געגוע',int:9, pos:3,dur:3},
+  {id:3, day:0,place:'brosh', title:'מפגש עם אבא והאחים, ללא אמא',     p:'אהבה', s:'געגוע',int:7, pos:4,dur:4},
+  {id:4, day:0,place:'brosh', title:'המשחק המשותף של האחים והאחיינים', p:'שמחה', s:'אהבה', int:7, pos:4,dur:4},
+  {id:5, day:0,place:'brosh', title:'הרדמת יותם',                      p:'סיפוק',s:'תסכול',int:7, pos:3,dur:3},
+  {id:6, day:1,place:'brosh', title:'ביקור אצל סבתא המבוגרת',          p:'אהבה', s:'עצב',  int:10,pos:3,dur:1},
+  {id:7, day:1,place:'ym',    title:'מפגש עם חברים ויותם המאושר',       p:'שמחה', s:'סיפוק',int:7, pos:4,dur:3},
+  {id:8, day:1,place:'ta',    title:'הרדמת יותם בערב',                 p:'רוגע', s:'סיפוק',int:7, pos:4,dur:2},
+  {id:9, day:2,place:'ta',    title:'כניסה למיטה של יותם בבוקר',       p:'שמחה', s:'רוגע', int:8, pos:4,dur:0},
+  {id:10,day:2,place:'ta',    title:'ליווי יותם לגן',                  p:'שמחה', s:'לחץ',  int:7, pos:3,dur:2},
+  {id:11,day:2,place:'ta',    title:'ארוחת ערב משותפת',                p:'סיפוק',s:'אהבה', int:7, pos:4,dur:2},
+  {id:12,day:2,place:'ta',    title:'המקלחת של יותם',                  p:'תסכול',s:'כעס',  int:4, pos:3,dur:2},
+];
+const byId=Object.fromEntries(DATA.map(d=>[d.id,d]));
+const FAMILY={'שמחה':'P','אהבה':'P','סיפוק':'P','רוגע':'P','געגוע':'L','עצב':'N','תסכול':'N','כעס':'N','לחץ':'N'};
+function contrast(a,b){const f=[FAMILY[a],FAMILY[b]].sort().join('');return f==='LP'?1:f==='NP'?2:0;}
+const CONLBL=['נמוכה','מורכבת','גבוהה'];
+const pad=n=>String(n).padStart(2,'0');
+
+/* ============ GEOMETRY ============ */
+const CREAM='#e6ebe8', BG='#1b1916';
+const LANES=['שמחה','סיפוק','אהבה','רוגע','געגוע','עצב','לחץ','תסכול','כעס'];
+const SLOTS=[1,2,3,4,5,6,7,8,9,10,'work',11,12];
+const L0=120, R0=1420, S=(R0-L0)/SLOTS.length;       // time flows right → left
+const TOP=210, LH=74;
+const slotX=i=>R0-(i+.5)*S;
+const xOf=id=>slotX(SLOTS.indexOf(id));
+const laneY=e=>TOP+LANES.indexOf(e)*LH+LH/2;
+const BOT=TOP+LANES.length*LH;
+const AMP=3.5;                 // half-height px per intensity point
+const SEC=.5;                  // secondary half-height ratio — design choice, not a measurement
+const sigma=dur=>S*(.15+.075*dur);   // horizontal spread = ordinal duration step
+
+function bulge(cx,cy,a,sg){
+  const N=48, x0=cx-3*sg, x1=cx+3*sg; let top='',bot='';
+  for(let i=0;i<=N;i++){
+    const x=x0+(x1-x0)*i/N, h=Math.max(.6,a*Math.exp(-(((x-cx)/sg)**2)));
+    top+=(i?'L':'M')+x.toFixed(1)+','+(cy-h).toFixed(1);
+    bot='L'+x.toFixed(1)+','+(cy+h).toFixed(1)+bot;
+  }
+  return top+bot+'Z';
+}
+function connector(x,y1,y2,c){
+  if(c===0) return `M${x},${y1}L${x},${y2}`;
+  const n=Math.max(c===1?2:6,Math.round(Math.abs(y2-y1)/(c===1?28:7))), amp=c===1?7:7; let d=`M${x},${y1}`;
+  for(let i=1;i<=n*(c===1?6:1);i++){
+    const t=i/(n*(c===1?6:1)), y=y1+(y2-y1)*t;
+    const dx=c===1?amp*Math.sin(t*n*Math.PI):(i===n?0:(i%2?amp:-amp));
+    d+=`L${(x+dx).toFixed(1)},${y.toFixed(1)}`;
+  }
+  return d;
+}
+function diamond(x,y,pos,r=13){
+  const pts=`${x},${y-r} ${x+r},${y} ${x},${y+r} ${x-r},${y}`;
+  let s=`<polygon points="${pts}" fill="${BG}" stroke="${CREAM}" stroke-width="1.4"/>`;
+  if(pos===5) s+=`<polygon points="${pts}" fill="${CREAM}"/>`;
+  if(pos===4) s+=`<polygon points="${x-r},${y} ${x+r},${y} ${x},${y+r}" fill="${CREAM}"/>`;
+  if(pos===3) s+=`<line x1="${x-r}" y1="${y}" x2="${x+r}" y2="${y}" stroke="${CREAM}" stroke-width="1.2"/>`;
+  return s;
+}
+// Emotion palette — shared with the geographic map
+const EMO={'שמחה':'#F2C230','אהבה':'#E87AA4','סיפוק':'#E8892E','רוגע':'#7FC4D8','עצב':'#3D63A8',
+           'געגוע':'#8F63BD','תסכול':'#C8432B','כעס':'#A82536','לחץ':'#8C86A3'};
+let COLOR=true;
+// Transparent place textures laid over the emotion colour
+const TEX={ta:null,brosh:'url(#t-brosh)',sderot:'url(#t-sderot)',ym:'url(#t-ym)'};
+const FILL={ta:CREAM,brosh:'url(#p-brosh)',sderot:'url(#p-sderot)',ym:'url(#p-ym)',holon:'url(#p-work)'};
+
+const DEFS=`<defs>
+ <pattern id="p-brosh" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="${CREAM}"/><circle cx="2.5" cy="2.5" r="1.1" fill="${BG}"/></pattern>
+ <pattern id="p-sderot" width="4.5" height="4.5" patternUnits="userSpaceOnUse"><rect width="4.5" height="4.5" fill="${BG}"/><circle cx="2.25" cy="2.25" r="1" fill="${CREAM}"/></pattern>
+ <pattern id="p-ym" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${CREAM}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${BG}" stroke-width="2"/></pattern>
+ <pattern id="t-brosh" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.1" fill="${BG}" opacity=".75"/></pattern>
+ <pattern id="t-sderot" width="4.5" height="4.5" patternUnits="userSpaceOnUse"><rect width="4.5" height="4.5" fill="${BG}" opacity=".6"/><circle cx="2.25" cy="2.25" r="1" fill="${CREAM}"/></pattern>
+ <pattern id="t-ym" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${BG}" stroke-width="1.8" opacity=".7"/></pattern>
+ <pattern id="p-work" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="9" stroke="${CREAM}" stroke-width="1" opacity=".35"/></pattern>
+</defs>`;
+
+/* ============ SCORE ============ */
+function render(){
+  let g='', s='', hair='';
+  // grid
+  for(let i=0;i<=SLOTS.length;i++){const x=R0-i*S; g+=`<line x1="${x}" x2="${x}" y1="${TOP-36}" y2="${BOT+128}" stroke="${CREAM}" stroke-width=".6" opacity=".2"/>`;}
+  for(let i=0;i<=LANES.length;i++){const y=TOP+i*LH; g+=`<line x1="${L0}" x2="${R0}" y1="${y}" y2="${y}" stroke="${CREAM}" stroke-width=".6" opacity=".14"/>`;}
+  // day bars & labels
+  [[0,5],[5,8],[8,13]].forEach(([a,b],d)=>{
+    const xa=R0-a*S, xb=R0-b*S;
+    g+=`<line x1="${xa}" x2="${xa}" y1="54" y2="${BOT+128}" stroke="${CREAM}" stroke-width="${a?1.6:0}"/>`;
+    g+=`<text x="${xa-10}" y="86" text-anchor="end" font-size="40" font-weight="900" fill="${CREAM}">${DAYS[d]}</text>`;
+    g+=`<line x1="${xb+6}" x2="${xa-6}" y1="104" y2="104" stroke="${CREAM}" stroke-width="1"/>`;
+  });
+  // ruler
+  SLOTS.forEach((id,i)=>{
+    const x=slotX(i);
+    g+=`<line x1="${x}" x2="${x}" y1="${TOP-40}" y2="${TOP-30}" stroke="${CREAM}"/>`;
+    g+=`<text x="${x}" y="${TOP-50}" text-anchor="middle" font-size="${id==='work'?13:17}" font-weight="700" fill="${CREAM}">${id==='work'?'—':pad(id)}</text>`;
+  });
+  g+=`<text x="${L0}" y="${TOP-84}" font-size="12" fill="#8f8a80">← סדר כרונולוגי · מרווחים שווים, לא שעות</text>`;
+  // Holon void
+  const wi=SLOTS.indexOf('work'), wx=R0-(wi+1)*S;
+  g+=`<rect x="${wx}" y="${TOP}" width="${S}" height="${LANES.length*LH}" fill="url(#p-work)"/>`+
+     `<text transform="translate(${wx+S/2},${TOP+LANES.length*LH/2}) rotate(-90)" text-anchor="middle" dy=".35em" font-size="20" font-weight="700" fill="${CREAM}" letter-spacing="1">חולון · עבודה — ללא מדידה</text>`;
+  // lanes: hairline + labels
+  LANES.forEach(e=>{
+    const y=laneY(e), n=DATA.filter(d=>d.p===e||d.s===e).length;
+    const lc=COLOR?EMO[e]:CREAM;
+    hair+=`<line x1="${L0}" x2="${R0}" y1="${y}" y2="${y}" stroke="${lc}" stroke-width="${COLOR?1:.8}" opacity="${COLOR?.7:.55}"/>`;
+    g+=`<text x="1588" y="${y}" dy=".33em" text-anchor="end" font-size="34" font-weight="900" fill="${lc}">${e}</text>`;
+    g+=`<text x="1588" y="${y+24}" text-anchor="end" font-size="11" fill="#8f8a80">${n} מתוך 24</text>`;
+  });
+  // bulges (secondary under primary), connectors
+  let sec='',pri='',con='';
+  DATA.forEach(d=>{
+    const x=xOf(d.id), sg=sigma(d.dur), a=d.int*AMP, f=FILL[d.place];
+    const ds=bulge(x,laneY(d.s),a*SEC,sg), dp=bulge(x,laneY(d.p),a,sg);
+    if(COLOR){
+      const t=TEX[d.place], tx=p=>t?`<path d="${p}" fill="${t}"/>`:'';
+      sec+=`<g class="b" data-ev="${d.id}" opacity=".85"><path d="${ds}" fill="${EMO[d.s]}"/>${tx(ds)}<path d="${ds}" fill="none" stroke="${CREAM}" stroke-width="1" stroke-dasharray="3 2.5"/></g>`;
+      pri+=`<g class="b" data-ev="${d.id}"><path d="${dp}" fill="${EMO[d.p]}"/>${tx(dp)}<path d="${dp}" fill="none" stroke="${CREAM}" stroke-width="1.3"/></g>`;
+    } else {
+      sec+=`<path class="b" data-ev="${d.id}" d="${ds}" fill="${f}" stroke="${CREAM}" stroke-width="1" stroke-dasharray="3 2.5" opacity=".75"/>`;
+      pri+=`<path class="b" data-ev="${d.id}" d="${dp}" fill="${f}" stroke="${CREAM}" stroke-width="1.3"/>`;
+    }
+    const y1=laneY(d.p),y2=laneY(d.s),c=contrast(d.p,d.s), dir=Math.sign(y2-y1);
+    con+=`<g class="cx" data-ev="${d.id}"><path pathLength="1" d="${connector(x,y1+dir*(a+3),y2-dir*(a*SEC+3),c)}" fill="none" stroke="${CREAM}" stroke-width="${c===2?1.6:1.2}" stroke-linejoin="miter"/>`+
+         `<circle cx="${x}" cy="${y2}" r="2.4" fill="${CREAM}"/></g>`;
+  });
+  s+=sec+pri+con;
+  // bottom rows
+  const yPos=BOT+40, yRoute=BOT+98;
+  g+=`<text x="1588" y="${yPos}" dy=".33em" text-anchor="end" font-size="20" font-weight="700" fill="${CREAM}">חיוביות</text>`;
+  g+=`<text x="1588" y="${yRoute}" dy=".33em" text-anchor="end" font-size="20" font-weight="700" fill="${CREAM}">מקום</text>`;
+  g+=`<line x1="${L0}" x2="${R0}" y1="${yPos}" y2="${yPos}" stroke="${CREAM}" stroke-width=".6" opacity=".35"/>`;
+  let dm='',route='',lastPlace=null;
+  SLOTS.forEach((id,i)=>{
+    const x=slotX(i), place=id==='work'?'holon':byId[id].place;
+    if(id!=='work') dm+=`<g class="dm" data-ev="${id}">${diamond(x,yPos,byId[id].pos)}</g>`;
+    route+=`<rect x="${x-S/2+3}" y="${yRoute-9}" width="${S-6}" height="18" fill="${FILL[place]}" stroke="${CREAM}" stroke-width="1" ${place==='holon'?'stroke-dasharray="3 3"':''}/>`;
+    if(place!==lastPlace) route+=`<text x="${x+S/2-4}" y="${yRoute-16}" text-anchor="end" font-size="13" font-weight="500" fill="${CREAM}">${PLACE[place]}</text>`;
+    lastPlace=place;
+  });
+  // left margin: intensity key
+  let key=`<text x="20" y="${TOP+10}" font-size="12" fill="#8f8a80">גובה = עוצמה</text>`;
+  [4,7,10].forEach((v,i)=>{const cy=TOP+70+i*90;
+    key+=`<path d="${bulge(48,cy,v*AMP,14)}" fill="${CREAM}"/><text x="78" y="${cy}" dy=".35em" font-size="13" fill="${CREAM}">${v}</text>`;});
+  // hover columns
+  let cols='';
+  SLOTS.forEach((id,i)=>{ if(id==='work') return;
+    cols+=`<g class="col" data-id="${id}"><rect x="${slotX(i)-S/2}" y="${TOP-70}" width="${S}" height="${BOT-TOP+190}" fill="transparent"/></g>`;});
+  // playhead + "now playing" caption
+  const ph=`<g id="ph"><line y1="${TOP-30}" y2="${BOT+118}" stroke="${CREAM}" stroke-width="1.6"/>`+
+           `<polygon points="-7,${TOP-34} 7,${TOP-34} 0,${TOP-24}" fill="${CREAM}"/></g>`;
+  const now=`<g id="now" style="direction:rtl"><text id="nowT" x="${L0}" y="40" text-anchor="end" font-size="26" font-weight="900" fill="${CREAM}"></text>`+
+            `<text id="nowS" x="${L0}" y="66" text-anchor="end" font-size="14" fill="#b9bdb9"></text></g>`;
+  const clip=`<clipPath id="reveal"><rect id="revealRect" x="${phX}" y="0" width="${R0-phX+2}" height="1080"/></clipPath>`;
+  document.getElementById('score').innerHTML=DEFS+`<defs>${clip}</defs>`+g+
+    `<g clip-path="url(#reveal)">${hair}${route}</g>`+s+dm+key+ph+now+cols;
+  revealed.forEach(id=>document.querySelectorAll(`[data-ev="${id}"]`).forEach(e=>e.classList.add('on')));
+  placePlayhead(); setNow(lastShown);
+}
+
+/* ============ PLAYBACK ============ */
+const SLOT_MS=1000;
+// Autoplays even with reduced-motion on: the motion is slow, and pause/replay are always available.
+let elapsed=0, playing=true, lastTs=null, phX=R0, revealed=new Set(), lastShown=null;
+function setNow(item){
+  lastShown=item;
+  const T=document.getElementById('nowT'), Sx=document.getElementById('nowS'); if(!T) return;
+  if(item==null){T.textContent='';Sx.textContent='';return;}
+  if(item==='work'){T.textContent='חולון · עבודה';Sx.textContent='יום ראשון · לא בוצעה מדידה רגשית';return;}
+  if(item==='end'){T.textContent='12 אירועים · 24 רגשות · 3 ימים';Sx.textContent='ריחוף על עמודה לפרטים · ↺ להשמעה מחדש';return;}
+  const d=byId[item];
+  T.textContent=`${pad(d.id)} · ${d.title}`;
+  Sx.textContent=`${DAYS[d.day]} · ${PLACE[d.place]} · ${d.p} + ${d.s} · עוצמה ${d.int}/10 · חיוביות ${d.pos}/5`;
+}
+function placePlayhead(){
+  const ph=document.getElementById('ph'), rr=document.getElementById('revealRect');
+  if(ph){ph.setAttribute('transform',`translate(${phX},0)`); ph.style.opacity=(phX<=L0+1)?0:1;}
+  if(rr){rr.setAttribute('x',phX); rr.setAttribute('width',R0-phX+2);}
+}
+function revealUpTo(x){
+  SLOTS.forEach((id,i)=>{
+    if(slotX(i)>=x && !revealed.has(id)){
+      revealed.add(id);
+      if(id!=='work') document.querySelectorAll(`[data-ev="${id}"]`).forEach(e=>e.classList.add('on'));
+      setNow(id);
+    }
+  });
+}
+function tick(ts){
+  if(playing && lastTs!=null) elapsed+=Math.min(ts-lastTs,60); // no jump after a hidden tab
+  lastTs=ts;
+  if(playing){
+    const prog=Math.min(1,elapsed/(SLOTS.length*SLOT_MS));
+    phX=R0-(R0-L0)*prog; placePlayhead(); revealUpTo(phX);
+    if(prog>=1){playing=false; setNow('end'); updateBtn();}
+  }
+  requestAnimationFrame(tick);
+}
+function updateBtn(){
+  const done=phX<=L0+1;
+  document.getElementById('btnPlay').textContent=playing?'❚❚ השהה':(done?'▶ נגן':'▶ המשך');
+}
+document.getElementById('btnPlay').addEventListener('click',e=>{
+  e.stopPropagation();
+  if(phX<=L0+1){restart();return;}
+  playing=!playing; updateBtn();
+});
+function restart(){
+  elapsed=0; phX=R0; revealed=new Set(); lastShown=null; playing=true; render(); updateBtn();
+}
+document.getElementById('btnReplay').addEventListener('click',e=>{e.stopPropagation();restart();});
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();document.getElementById('btnPlay').click();}});
+
+/* ============ LEGEND ============ */
+function renderLegend(){
+  const sw=(f)=>`<svg width="150" height="34" viewBox="0 0 150 34"><path d="${bulge(75,17,15,22)}" fill="${f}" stroke="${CREAM}" stroke-width="1.2"/></svg>`;
+  const items=[
+    ['עוצמה = גובה ההתנפחות',`<svg width="150" height="34" viewBox="0 0 150 34">${[4,7,10].map((v,i)=>`<path d="${bulge(28+i*48,17,v*1.6,9)}" fill="${CREAM}"/>`).join('')}</svg>`,'עוצמות 4–10, אחרי תיקון הסקאלה.'],
+    ['משך = רוחב ההתנפחות',`<svg width="150" height="34" viewBox="0 0 150 34">${[0,2,4].map((d,i)=>`<path d="${bulge(25+i*50,17,12,4+d*2.6)}" fill="${CREAM}"/>`).join('')}</svg>`,'מדרגות (פחות מ־5 דקות ועד מעל שעה), לא דקות מדויקות.'],
+    ['מרכזי / משני',`<svg width="150" height="34" viewBox="0 0 150 34"><path d="${bulge(45,17,15,14)}" fill="${CREAM}" stroke="${CREAM}"/><path d="${bulge(110,17,7.5,14)}" fill="${CREAM}" stroke="${CREAM}" stroke-dasharray="3 2.5" opacity=".75"/></svg>`,'קו רציף מסמן את הרגש המרכזי, וקו מקווקו את המשני. הגובה של המשני הוא חצי מגובה המרכזי, בחירה עיצובית בלבד.'],
+    ['מרקם = מקום',`<svg width="150" height="34" viewBox="0 0 150 34">${['ta','brosh','sderot','ym'].map((p,i)=>COLOR
+        ?`<rect x="${4+i*36}" y="6" width="30" height="22" fill="#9a958c"/>${TEX[p]?`<rect x="${4+i*36}" y="6" width="30" height="22" fill="${TEX[p]}"/>`:''}<rect x="${4+i*36}" y="6" width="30" height="22" fill="none" stroke="${CREAM}"/>`
+        :`<rect x="${4+i*36}" y="6" width="30" height="22" fill="${FILL[p]}" stroke="${CREAM}"/>`).join('')}</svg>`,
+      COLOR?'צבע ההתנפחות הוא הרגש (כמו צבע שם השורה), והמרקם שמעליו הוא המקום. מימין לשמאל: תל אביב (חלק), ברוש (נקודות), שדרות (מוצל עם נקודות), יד מרדכי (קווים).'
+           :'מימין לשמאל: תל אביב (חלק), ברוש (נקודות), שדרות (נקודות על כהה), יד מרדכי (קווים).'],
+    ['קו אנכי = ניגודיות*',`<svg width="150" height="34" viewBox="0 0 150 34">${[0,1,2].map((c,i)=>`<path d="${connector(25+i*50,2,32,c)}" fill="none" stroke="${CREAM}" stroke-width="1.3"/>`).join('')}</svg>`,'ישר: נמוכה. גלי: מורכבת (חיובי וגעגוע). משונן: גבוהה (חיובי וקשה). *סיווג פרשני.'],
+    ['יהלום = חיוביות',`<svg width="150" height="34" viewBox="0 0 150 34">${[3,4,5].map((p,i)=>diamond(30+i*45,17,p,12)).join('')}</svg>`,'מימין לשמאל: 3 מעורבת, 4 חיובית בעיקר, 5 חיובית מאוד. אף אירוע לא דורג שלילי.'],
+  ];
+  document.getElementById('legend').innerHTML=items.map(([t,v,d])=>`<div><b>${t}</b>${v}${d}</div>`).join('');
+}
+
+/* ============ INTERACTION ============ */
+const tip=document.getElementById('tip');
+let pinned=null;
+function tipHTML(ev){
+  return `<div class="t-head"><span class="t-id">${pad(ev.id)}</span><span>יום ${DAYS[ev.day]} · ${PLACE[ev.place]}</span></div>
+  <div class="t-title">${ev.title}</div><table>
+  <tr><th>רגש מרכזי</th><td>${ev.p}</td></tr><tr><th>רגש משני</th><td>${ev.s}</td></tr>
+  <tr><th>עוצמה</th><td><b>${ev.int}</b>/10</td></tr><tr><th>חיוביות</th><td><b>${ev.pos}</b>/5 · ${POSLBL[ev.pos]}</td></tr>
+  <tr><th>משך התחושה</th><td>${DUR[ev.dur]}</td></tr><tr><th>ניגודיות*</th><td>${CONLBL[contrast(ev.p,ev.s)]}</td></tr>
+  </table><div class="t-note">* סיווג פרשני של ההדמיה — לא נמדד בשאלון</div>`;
+}
+function hl(id){
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  document.body.classList.toggle('hovering',id!=null);
+  if(id!=null) document.querySelectorAll(`[data-ev="${id}"]`).forEach(e=>e.classList.add('hl'));
+}
+function show(id,x,y){
+  tip.innerHTML=tipHTML(byId[id]);tip.style.display='block';
+  const w=tip.offsetWidth,h=tip.offsetHeight;let l=x+18,t=y+18;
+  if(l+w>innerWidth-8)l=x-w-18; if(t+h>innerHeight-8)t=Math.max(8,y-h-18);
+  tip.style.left=l+'px';tip.style.top=t+'px';
+}
+document.addEventListener('mousemove',e=>{
+  if(pinned) return;
+  const c=e.target.closest('.col');
+  if(c){hl(+c.dataset.id);show(+c.dataset.id,e.clientX,e.clientY);} else {hl(null);tip.style.display='none';}
+});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.col');
+  if(c){pinned=+c.dataset.id;hl(pinned);show(pinned,e.clientX,e.clientY);} else {pinned=null;hl(null);tip.style.display='none';}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=null;hl(null);tip.style.display='none';}});
+
+document.getElementById('colorSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; e.stopPropagation();
+  [...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));
+  COLOR=b.dataset.c==='1'; render(); renderLegend();
+});
+render(); renderLegend(); updateBtn();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
