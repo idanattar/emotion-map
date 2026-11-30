@@ -3,6 +3,7 @@
 <title>מד רגשות לווטסאפ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
 /* VOICE: friendly lab instrument, clear and playful but not childish
    IDEA: a mood meter reading the chat log, like a spectrum readout
@@ -19,6 +20,11 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:8
 h2{font-size:24px;line-height:1.2;margin:0 0 14px}
 header p{margin:0;max-width:62ch;opacity:.9}
 .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.qrbar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.qr{display:grid;justify-items:center;gap:4px;background:#fff;color:#0b4a42;border-radius:12px;padding:8px;text-decoration:none;width:124px}
+.qr #qr{display:block;width:108px;height:108px}.qr #qr svg{width:100%;height:100%;display:block}
+.qr small{font-size:13px;font-weight:700}
+@media(max-width:600px){.qrbar{display:none}}
 .drop{border:2px dashed #ffffff70;border-radius:18px;padding:22px;text-align:center;background:#ffffff10;transition:background .2s}
 .drop.on{background:#ffffff26;border-color:var(--acc)}
 .drop b{display:block;font-size:20px;margin-bottom:6px}
@@ -67,7 +73,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.spec div{transition:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-<header class="band"><div class="in top">
+<header class="band"><div class="in qrbar"><a class="qr" href="https://idanattar.github.io/emotion-map/whatsapp/" aria-label="קוד QR לאתר"><span id="qr"></span><small>סרקו לפתיחה</small></a></div><div class="in top">
 <div><h1>מד הרגשות של הווטסאפ</h1>
 <p>גוררים לכאן צ'אטים מיוצאים מווטסאפ, והכלי סופר את כל האימוג'י ששלחת וממיין אותם לפי רגשות: שמחה, צחוק, אהבה, עצב, כעס, הפתעה ולחץ.</p>
 <p class="small">הכול קורה בדפדפן שלך. הקבצים לא נשלחים לשום מקום.</p></div>
@@ -268,6 +274,7 @@ $('file').onchange=e=>{if(e.target.files.length)loadFiles([...e.target.files]);e
 ['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'||!e.relatedTarget)drop.classList.remove('on')}));
 document.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])];if(f.length)loadFiles(f)});
 $('who').onchange=render;$('chat').onchange=render;$('hmode').onchange=render;$('demo').onclick=demo;
+try{const q=qrcode(0,'M');q.addData('https://idanattar.github.io/emotion-map/whatsapp/');q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){$('qr').textContent='idanattar.github.io/emotion-map/whatsapp'}
 demo();
 }
 </script>
