@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מד רגשות לווטסאפ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly lab instrument, clear and playful but not childish
+   IDEA: a mood meter reading the chat log, like a spectrum readout
+   PICTURE: one big emotion spectrum bar + the dominant emoji, large
+   COLOUR and TYPE: deep chat-teal band, white ground, one hue per emotion; Rubik (Hebrew)
+   LAYOUT: drop zone in band, spectrum first, then emoji wall, months, chats, people */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1514);--ink:light-dark(#10201d,#e7efed);--mut:light-dark(#566663,#9db0ac);--line:light-dark(#dde6e4,#25322f);--card:light-dark(#f3f7f6,#152020);--deep:light-dark(#0b4a42,#0a302b);--on:#effaf7;--acc:#2fe07a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+header{background:var(--deep);color:var(--on)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 14px}
+header p{margin:0;max-width:62ch;opacity:.9}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.drop{border:2px dashed #ffffff70;border-radius:18px;padding:22px;text-align:center;background:#ffffff10;transition:background .2s}
+.drop.on{background:#ffffff26;border-color:var(--acc)}
+.drop b{display:block;font-size:20px;margin-bottom:6px}
+.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--acc);color:#06261f;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.small{font-size:13px;opacity:.85;margin-top:10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:22px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:180px}
+.note{font-size:13px;color:var(--mut);margin-inline-start:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:var(--card);border-radius:14px;padding:14px 16px}
+.kpi span{font-size:13px;color:var(--mut)}.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.mood{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:center;margin-bottom:12px}
+.big{background:var(--card);border-radius:22px;aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:12px}
+.big i{font-style:normal;font-size:88px;line-height:1}.big b{display:block;font-size:20px}.big span{font-size:13px;color:var(--mut)}
+.spec{display:flex;height:58px;border-radius:14px;overflow:hidden;background:var(--line);margin-bottom:16px}
+.spec div{transition:width .6s ease;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 2px #0006;overflow:hidden;white-space:nowrap}
+.rows{display:grid;gap:8px}
+.row small{font-size:13px;color:var(--mut)}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.8em 6.5em;gap:10px;align-items:center;font-size:15px}
+.row .t{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.row .t div{height:100%;border-radius:7px}
+.row .n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}.row .e{font-size:18px;letter-spacing:2px;white-space:nowrap;overflow:hidden}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.tile{background:var(--card);border-radius:12px;padding:8px 4px;text-align:center;border-bottom:4px solid var(--c)}
+.tile i{font-style:normal;font-size:30px;display:block;line-height:1.3}.tile span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.months{display:flex;align-items:flex-end;gap:6px;height:230px;border-bottom:1px solid var(--line);padding-top:8px}
+.col{flex:1 1 0;display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.col div{width:100%}.col div:last-child{border-radius:6px 6px 0 0}
+.mlab{display:flex;gap:6px;margin-top:6px}.mlab span{flex:1 1 0;text-align:center;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.num{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.alt{background:var(--card)}
+details{background:var(--card);border-radius:14px;padding:14px 18px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.empty{color:var(--mut);padding:20px 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.err{background:#c6282820;border-radius:10px;padding:8px 12px;margin-top:10px;display:none}
+@media(max-width:860px){.top,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mood{grid-template-columns:minmax(0,1fr)}.big{aspect-ratio:auto;padding:18px}.row{grid-template-columns:6.5em minmax(0,1fr) 6.2em}.row .e{display:none}.mlab span:nth-child(even){visibility:hidden}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.spec div{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band"><div class="in top">
+<div><h1>מד הרגשות של הווטסאפ</h1>
+<p>גוררים לכאן צ'אטים מיוצאים מווטסאפ, והכלי סופר את כל האימוג'י ששלחת וממיין אותם לפי רגשות: שמחה, צחוק, אהבה, עצב, כעס, הפתעה ולחץ.</p>
+<p class="small">הכול קורה בדפדפן שלך. הקבצים לא נשלחים לשום מקום.</p></div>
+<div class="drop" id="drop"><b>גררו לכאן קבצי צ'אט</b>
+<div style="margin-bottom:12px">‎.txt‏ או ‎.zip‏, כמה שרוצים בבת אחת</div>
+<button class="btn" id="pick">בחירת קבצים</button>
+<input type="file" id="file" accept=".txt,.zip,text/plain,application/zip" multiple hidden>
+<div class="err" id="err"></div></div>
+</div></header>
+
+<main class="band"><div class="in">
+<div class="ctrl">
+<label>של מי האימוג'י?<select id="who"></select></label>
+<label>איזה צ'אט?<select id="chat"></select></label>
+<button class="btn ghost" id="demo">חזרה לדוגמה</button>
+<span class="note" id="src"></span>
+</div>
+<div class="kpis" id="kpis"></div>
+
+<section><h2 id="moodTitle">מפת הרגשות</h2>
+<div class="mood"><div class="big" id="big"></div>
+<div><div class="spec" id="spec" role="img" aria-label="חלוקת האימוג'י לפי רגש"></div><div class="rows" id="rows"></div></div></div>
+<p class="small" style="color:var(--mut)">רגשות חיוביים = שמחה, צחוק ואהבה. שליליים = עצב, כעס ולחץ. "אחר" = אימוג'י בלי רגש ברור (אוכל, חפצים, דגלים).</p>
+</section>
+
+<section style="margin-top:36px"><h2>האימוג'י המובילים</h2><div class="wall" id="wall"></div></section>
+
+<section style="margin-top:40px"><h2>היום הרגשי</h2>
+<p class="small" style="color:var(--mut);margin:-6px 0 12px">כל הצ'אטים מרוכזים ליום אחד של 24 שעות. כל עמודה היא שעה, והצבעים מראים אילו רגשות נשלחו בה.</p>
+<div class="ctrl" style="margin-bottom:10px"><label>תצוגה<select id="hmode"><option value="cnt">כמות אימוג'י</option><option value="pct">אחוזים בכל שעה</option></select></label></div>
+<div class="legend" id="legend2"></div>
+<div class="months" id="hours" dir="ltr"></div><div class="mlab" id="hlab" dir="ltr"></div>
+<p class="small" style="color:var(--mut);margin:16px 0 6px">שעת השיא של כל רגש, כלומר השעה שבה הוא תופס את האחוז הגבוה ביותר מהאימוג'י:</p>
+<div class="legend" id="peaks"></div>
+</section>
+
+<section style="margin-top:40px"><h2>הרגשות לאורך זמן</h2><div class="legend" id="legend"></div>
+<div class="months" id="months"></div><div class="mlab" id="mlab"></div></section>
+
+<div class="grid2" style="margin-top:40px">
+<section><h2>לפי צ'אט</h2><table class="stack"><thead><tr><th>צ'אט</th><th>הודעות</th><th>אימוג'י</th><th>חיובי</th><th>מובילים</th></tr></thead><tbody id="chats"></tbody></table></section>
+<section><h2>מי שולח הכי הרבה אימוג'י</h2><table class="stack"><thead><tr><th>שם</th><th>הודעות</th><th>אימוג'י</th><th>להודעה</th><th>רגש עיקרי</th></tr></thead><tbody id="people"></tbody></table></section>
+</div>
+
+<details style="margin-top:36px"><summary>איך מייצאים צ'אט מווטסאפ?</summary>
+<p><b>אייפון:</b> פותחים את הצ'אט ← לוחצים על השם למעלה ← גוללים למטה ← "ייצוא צ'אט" ← "ללא מדיה" ← שומרים לקבצים או שולחים לעצמכם במייל. מתקבל קובץ ‎.zip‏ – אפשר לגרור אותו כמו שהוא.</p>
+<p><b>אנדרואיד:</b> פותחים את הצ'אט ← שלוש הנקודות ← "עוד" ← "ייצוא צ'אט" ← "ללא מדיה". מתקבל קובץ ‎.txt‏.</p>
+<p>חוזרים על זה לכל צ'אט שרוצים לנתח, ואז גוררים את כל הקבצים יחד. הכלי מזהה לבד את השם שלך לפי השם שמופיע בכל הצ'אטים, ואפשר לשנות אותו בתפריט "של מי האימוג'י?".</p>
+</details>
+</div></main>
+
+<script>
+{
+const EMO=[
+ {k:'joy',n:'שמחה',c:'#f2b705',s:'😀😃😄😁😊🙂☺😇🥳🤩😎😌🎉🎊👍👏🙌✨☀🌞💪✌👌🔥⭐🌟🎈🥂🍾😋🤠🏆💯'},
+ {k:'laugh',n:'צחוק',c:'#ff7a1a',s:'😂🤣😆😅😹😝😜😛🤪😸😺🙃🤭'},
+ {k:'love',n:'אהבה',c:'#e0245e',s:'❤🧡💛💚💙💜🖤🤍🤎💕💞💓💗💖💘💝❣💋😍🥰😘😗😙😚😻🫶🌹🤗🙏💐🫂'},
+ {k:'sad',n:'עצב',c:'#3b6fd8',s:'😢😭😞😔😟🙁☹😕😿💔🥺😥😪😓🥲😩😫'},
+ {k:'anger',n:'כעס',c:'#b3261e',s:'😠😡🤬😤👿💢🙄😒👎🤦🖕'},
+ {k:'surprise',n:'הפתעה',c:'#8e44ad',s:'😮😯😲😳🤯😦😧🫢👀😵'},
+ {k:'fear',n:'לחץ ופחד',c:'#12877a',s:'😨😰😱😬🫣😖😣🫠🥶🤒🤕🤢🤮😶'},
+ {k:'other',n:'אחר',c:'#9aa3a1',s:''}];
+const POS=['joy','laugh','love'],NEG=['sad','anger','fear'];
+const MAP={};EMO.forEach(e=>Array.from(e.s).forEach(ch=>MAP[ch]=e.k));
+const byK=Object.fromEntries(EMO.map(e=>[e.k,e]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('he-IL');
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const MONTHS=['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב','דצמ'];
+
+const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('he',{granularity:'grapheme'}):null;
+const PIC=/\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+const norm=s=>s.replace(/[\u{1F3FB}-\u{1F3FF}️]/gu,'');
+function emojis(t){
+ const out=[];
+ if(seg){for(const {segment:g} of seg.segment(t)){if(PIC.test(g)&&!/^[©®™‼⁉]/.test(g))out.push(norm(g))}}
+ else{(t.match(/\p{Extended_Pictographic}/gu)||[]).forEach(g=>{if(!/[©®™]/.test(g))out.push(norm(g))})}
+ return out}
+function emoOf(e){const first=Array.from(e)[0];return MAP[e]||MAP[first]||'other'}
+
+const LINE=/^\[?(\d{1,4})[.\/-](\d{1,2})[.\/-](\d{1,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?(?:\s?([AaPp])\.?\s?[Mm]\.?)?\]?\s*(?:[-–]\s*)?([^:]{1,70}?):\s([\s\S]*)$/;
+const HDR=/^\[?\d{1,4}[.\/-]\d{1,2}[.\/-]\d{1,4},?\s+\d{1,2}:\d{2}/;
+const MEDIA=/omitted|הושמט|<Media|null$|This message was deleted|ההודעה נמחקה/i;
+function parse(text,chatName){
+ text=text.replace(/^﻿/,'').replace(/[‎‏‪-‮]/g,'').replace(/[  ]/g,' ');
+ const msgs=[];let cur=null;
+ for(const ln of text.split(/\r?\n/)){
+  const m=ln.match(LINE);
+  if(m){cur={a:+m[1],b:+m[2],y:+m[3],H:+m[4],ap:m[6],who:m[7].trim(),t:m[8]};msgs.push(cur)}
+  else if(HDR.test(ln))cur=null;
+  else if(cur)cur.t+='\n'+ln}
+ let ymd=msgs.some(x=>x.a>31),mdy=!ymd&&!msgs.some(x=>x.a>12)&&msgs.some(x=>x.b>12);
+ return msgs.map(x=>{let y,mo;
+  if(ymd){y=x.a;mo=x.b}else if(mdy){y=x.y;mo=x.a}else{y=x.y;mo=x.b}
+  if(y<100)y+=2000;
+  const media=MEDIA.test(x.t.trim());
+  const h=x.ap?x.H%12+(/p/i.test(x.ap)?12:0):x.H%24;
+  return{chat:chatName,who:x.who,ym:y*100+mo,h,em:media?[]:emojis(x.t)}})}
+
+async function unzip(buf){
+ const v=new DataView(buf),u=new Uint8Array(buf),out=[];
+ let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('zip');
+ let p=v.getUint32(e+16,true);const n=v.getUint16(e+10,true);
+ for(let k=0;k<n;k++){
+  if(v.getUint32(p,true)!==0x02014b50)break;
+  const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(!/\.txt$/i.test(name)||/__MACOSX/.test(name))continue;
+  const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.subarray(ds,ds+csz);
+  let data;if(meth===0)data=raw;else if(meth===8){const s=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));data=new Uint8Array(await new Response(s).arrayBuffer())}else continue;
+  out.push({name,text:new TextDecoder().decode(data)})}
+ return out}
+
+function chatTitle(fn){return fn.replace(/\.(txt|zip)$/i,'').replace(/^.*\//,'').replace(/^(WhatsApp Chat with |WhatsApp Chat - |צ'אט WhatsApp עם |צ׳אט WhatsApp עם |WhatsApp צ'אט עם )/i,'').replace(/^_chat$/,'צ\'אט')||'צ\'אט'}
+
+let DATA=[],isDemo=true;
+async function loadFiles(files){
+ const err=$('err');err.style.display='none';const all=[],used=new Set();
+ for(const f of files){
+  try{
+   if(/\.zip$/i.test(f.name)){for(const z of await unzip(await f.arrayBuffer())){let t=chatTitle(z.name);if(t==='צ\'אט'||t==='_chat')t=chatTitle(f.name);while(used.has(t))t+=' ';used.add(t);all.push(...parse(z.text,t))}}
+   else{let t=chatTitle(f.name);while(used.has(t))t+=' ';used.add(t);all.push(...parse(await f.text(),t))}
+  }catch(x){err.textContent='לא הצלחתי לקרוא את '+f.name;err.style.display='block'}}
+ if(!all.length){err.textContent='לא נמצאו הודעות בקבצים. ודאו שאלה קבצי ייצוא של ווטסאפ (‎.txt‏ או ‎.zip‏).';err.style.display='block';return}
+ DATA=all;isDemo=false;setup()}
+
+function setup(){
+ const chats=[...new Set(DATA.map(m=>m.chat))];
+ const cnt={},inChats={};DATA.forEach(m=>{cnt[m.who]=(cnt[m.who]||0)+1;(inChats[m.who]??=new Set).add(m.chat)});
+ const names=Object.keys(cnt).sort((a,b)=>inChats[b].size-inChats[a].size||cnt[b]-cnt[a]);
+ const me=isDemo?'עידן':(chats.length>1&&inChats[names[0]].size===chats.length?names[0]:'');
+ $('who').innerHTML='<option value="">כולם</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+ $('who').value=me;
+ $('chat').innerHTML='<option value="">כל הצ\'אטים ('+chats.length+')</option>'+chats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ $('src').textContent=isDemo?'מוצגים נתוני דוגמה מומצאים. גררו צ\'אטים אמיתיים כדי לראות את שלכם.':fmt(DATA.length)+' הודעות מ־'+chats.length+' צ\'אטים';
+ $('demo').style.display=isDemo?'none':'';
+ render()}
+
+function tally(list){const t={n:list.length,withE:0,total:0,by:{},em:{}};EMO.forEach(e=>t.by[e.k]=0);
+ list.forEach(m=>{if(m.em.length)t.withE++;m.em.forEach(e=>{t.total++;t.by[emoOf(e)]++;t.em[e]=(t.em[e]||0)+1})});return t}
+const topE=(t,k,n)=>Object.entries(t.em).filter(([e])=>!k||emoOf(e)===k).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const dom=t=>EMO.filter(e=>e.k!=='other').sort((a,b)=>t.by[b.k]-t.by[a.k])[0];
+
+function render(){
+ const who=$('who').value,chat=$('chat').value;
+ const list=DATA.filter(m=>(!who||m.who===who)&&(!chat||m.chat===chat));
+ const t=tally(list),emoT=t.total-t.by.other,pos=POS.reduce((s,k)=>s+t.by[k],0),neg=NEG.reduce((s,k)=>s+t.by[k],0);
+ $('kpis').innerHTML=[['אימוג\'י נשלחו',fmt(t.total)],['הודעות',fmt(t.n)],['הודעות עם אימוג\'י',pct(t.withE,t.n)+'%'],['אימוג\'י להודעה',t.n?(t.total/t.n).toFixed(2):'0'],['חיובי מול שלילי',pct(pos,pos+neg)+'% / '+pct(neg,pos+neg)+'%']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
+ const d=dom(t),dTop=d&&topE(t,d.k,1)[0];
+ $('moodTitle').textContent=(who?who+': ':'')+(t.total?(pos>=neg?pct(pos,pos+neg)+'% מהאימוג\'י הרגשיים חיוביים':pct(neg,pos+neg)+'% מהאימוג\'י הרגשיים שליליים'):'מפת הרגשות');
+ $('big').innerHTML=t.total&&emoT?`<div><i>${dTop?esc(dTop[0]):'🙂'}</i><b>${d.n}</b><span>הרגש הבולט · ${pct(t.by[d.k],emoT)}% מהאימוג'י הרגשיים</span></div>`:'<div class="empty">אין כאן אימוג\'י עדיין</div>';
+ $('spec').innerHTML=EMO.map(e=>{const p=t.total?t.by[e.k]/t.total*100:0;return`<div title="${e.n} ${Math.round(p)}%" style="width:${p}%;background:${e.c}">${p>=7?Math.round(p)+'%':''}</div>`}).join('');
+ const mx=Math.max(1,...EMO.map(e=>t.by[e.k]));
+ $('rows').innerHTML=EMO.map(e=>`<div class="row"><span><i class="dot" style="background:${e.c}"></i>${e.n}</span><div class="t"><div style="width:${t.by[e.k]/mx*100}%;background:${e.c}"></div></div><span class="n"><b>${pct(t.by[e.k],t.total)}%</b> <small>(${fmt(t.by[e.k])})</small></span><span class="e">${topE(t,e.k,3).map(x=>esc(x[0])).join('')}</span></div>`).join('');
+ const w=topE(t,null,30);
+ $('wall').innerHTML=w.length?w.map(([e,c])=>`<div class="tile" style="--c:${byK[emoOf(e)].c}" title="${byK[emoOf(e)].n}"><i>${esc(e)}</i><span>${fmt(c)}</span></div>`).join(''):'<div class="empty">לא נמצאו אימוג\'י</div>';
+ const mm={};list.forEach(m=>{if(!m.em.length)return;const o=mm[m.ym]??={};m.em.forEach(e=>{const k=emoOf(e);if(k!=='other')o[k]=(o[k]||0)+1})});
+ const ks=Object.keys(mm).map(Number).sort((a,b)=>a-b).slice(-18);
+ const tot=ks.map(k=>Object.values(mm[k]).reduce((a,b)=>a+b,0)),mT=Math.max(1,...tot);
+ $('legend').innerHTML=EMO.filter(e=>e.k!=='other').map(e=>`<span><i class="dot" style="background:${e.c}"></i>${e.n}</span>`).join('');
+ $('months').innerHTML=ks.length?ks.map((k,i)=>`<div class="col" title="${MONTHS[k%100-1]||''} ${Math.floor(k/100)}: ${tot[i]}"><div style="height:${tot[i]/mT*100}%;display:flex;flex-direction:column-reverse">${EMO.filter(e=>e.k!=='other').map(e=>`<div style="flex:${mm[k][e.k]||0} 0 0;background:${e.c}"></div>`).join('')}</div></div>`).join(''):'<div class="empty">אין מספיק נתונים</div>';
+ $('mlab').innerHTML=ks.map(k=>`<span>${MONTHS[k%100-1]||''} ${String(Math.floor(k/100)).slice(2)}</span>`).join('');
+ const E7=EMO.filter(e=>e.k!=='other');
+ const hrs=Array.from({length:24},()=>({}));list.forEach(m=>m.em.forEach(e=>{const k=emoOf(e);if(k!=='other')hrs[m.h][k]=(hrs[m.h][k]||0)+1}));
+ const hT=hrs.map(o=>Object.values(o).reduce((a,b)=>a+b,0)),hM=Math.max(1,...hT),share=$('hmode').value==='pct';
+ $('legend2').innerHTML=$('legend').innerHTML;
+ $('hours').innerHTML=hrs.map((o,i)=>`<div class="col" title="${i}:00 · ${hT[i]} אימוג'י${hT[i]?' · '+E7.filter(e=>o[e.k]).map(e=>e.n+' '+pct(o[e.k],hT[i])+'%').join(', '):''}"><div style="height:${share?(hT[i]?100:0):hT[i]/hM*100}%;display:flex;flex-direction:column-reverse">${E7.map(e=>`<div style="flex:${o[e.k]||0} 0 0;background:${e.c}"></div>`).join('')}</div></div>`).join('');
+ $('hlab').innerHTML=hrs.map((_,i)=>`<span>${i}</span>`).join('');
+ const minT=Math.max(3,Math.max(...hT)*0.05);
+ $('peaks').innerHTML=E7.map(e=>{let b=-1,bv=0;hrs.forEach((o,i)=>{if(hT[i]<minT)return;const v=(o[e.k]||0)/hT[i];if(v>bv){bv=v;b=i}});
+  return`<span><i class="dot" style="background:${e.c}"></i>${e.n}: <b>${b<0?'–':String(b).padStart(2,'0')+':00'}</b></span>`}).join('');
+ const chats=[...new Set(DATA.map(m=>m.chat))];
+ $('chats').innerHTML=chats.map(c=>{const ct=tally(DATA.filter(m=>m.chat===c&&(!who||m.who===who)));const p=POS.reduce((s,k)=>s+ct.by[k],0),q=NEG.reduce((s,k)=>s+ct.by[k],0);
+  return`<tr class="${c===chat?'alt':''}"><td>${esc(c)}</td><td class="num">${fmt(ct.n)}</td><td class="num">${fmt(ct.total)}</td><td class="num">${p+q?pct(p,p+q)+'%':'–'}</td><td>${topE(ct,null,3).map(x=>esc(x[0])).join(' ')}</td></tr>`}).join('');
+ const ppl={};DATA.filter(m=>!chat||m.chat===chat).forEach(m=>(ppl[m.who]??=[]).push(m));
+ $('people').innerHTML=Object.entries(ppl).map(([n,l])=>[n,tally(l)]).sort((a,b)=>b[1].total-a[1].total).slice(0,12).map(([n,pt])=>{const dd=dom(pt);
+  return`<tr class="${n===who?'alt':''}"><td>${esc(n)}</td><td class="num">${fmt(pt.n)}</td><td class="num">${fmt(pt.total)}</td><td class="num">${pt.n?(pt.total/pt.n).toFixed(2):'0'}</td><td>${pt.total-pt.by.other&&dd?`<i class="dot" style="background:${dd.c}"></i>${dd.n}`:'–'}</td></tr>`}).join('')}
+
+function demo(){
+ let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(r()*a.length)];
+ const lines={joy:['איזה יום מושלם ☀️😊','יצא מעולה!! 🎉👏','סגרנו 👍','כל הכבוד 💪🔥','ממש טוב לי 😁'],laugh:['חחחחח 😂😂','אין עליך 🤣','די נו 😅','מת 😂🤣'],love:['אוהב ❤️','תודה ענקית 🙏❤️','איזה חמודים 🥰','נשיקות 😘'],sad:['מבאס 😔','חבל 😢','מתגעגע 🥺','יום קשה 😞'],anger:['נו באמת 🙄','מעצבן 😤','שוב תקוע בפקק 😡'],surprise:['מה?? 😮','וואו 🤯','רגע מה 😳'],fear:['לחוץ מההגשה 😬','אוי לא 😱','מקווה שיהיה בסדר 😰'],other:['ארוחת ערב? 🍕','יוצא עכשיו 🚗','צילומים מחר 🎬📸','בדרך','סבבה','קפה? ☕']};
+ const chats=[['נועה',[.18,.2,.26,.08,.04,.06,.06,.12]],['אבא',[.2,.08,.3,.06,.03,.05,.05,.23]],['צוות הסרט',[.22,.14,.06,.05,.1,.1,.18,.15]],['הכיתה',[.16,.22,.05,.05,.08,.12,.17,.15]]];
+ const keys=Object.keys(lines);let all=[];
+ chats.forEach(([c,wts],ci)=>{let txt='';const ppl=ci>1?['עידן','יעל','רון','מאיה']:['עידן',c];
+  for(let i=0;i<260+ci*40;i++){let x=r(),k=0;while(k<7&&(x-=wts[k])>0)k++;
+   const mo=1+Math.floor(r()*11),who=pick(ppl),hr=Math.floor(7+r()*17);let mood=(mo>=9&&ci>1&&r()<.25)?'fear':keys[k];
+   if(hr>=22&&r()<.35)mood=ci<2?'love':'laugh';else if(hr<10&&r()<.3)mood=ci>1?'fear':'joy';else if(hr>=16&&hr<19&&r()<.15)mood='anger';
+   txt+=`${1+Math.floor(r()*27)}/${mo}/2026, ${hr}:${String(Math.floor(r()*60)).padStart(2,'0')} - ${who}: ${pick(lines[mood])}\n`}
+  all.push(...parse(txt,c))});
+ DATA=all;isDemo=true;setup()}
+
+const drop=$('drop');
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>{if(e.target.files.length)loadFiles([...e.target.files]);e.target.value=''};
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'||!e.relatedTarget)drop.classList.remove('on')}));
+document.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])];if(f.length)loadFiles(f)});
+$('who').onchange=render;$('chat').onchange=render;$('hmode').onchange=render;$('demo').onclick=demo;
+demo();
+}
+</script>
+</body></html>
